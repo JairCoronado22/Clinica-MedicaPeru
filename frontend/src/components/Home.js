@@ -6,99 +6,144 @@ const Home = () => {
   const { user } = useAuth();
 
   return (
-    <div className="app-container">
+    <div style={{ minHeight: '100vh', background: '#f8fafc' }}>
+
       {/* Header */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '2rem' }}>🏥</span>
-          <span style={{ fontSize: '1.8rem', fontWeight: 700, color: '#0f172a' }}>MedicaPeru</span>
+      <header style={{
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        padding: '20px 40px', background: 'white',
+        borderBottom: '1px solid #e2e8f0',
+        position: 'sticky', top: 0, zIndex: 100,
+        boxShadow: '0 1px 8px rgba(0,0,0,0.06)'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span style={{ fontSize: '1.8rem' }}>🏥</span>
+          <span style={{ fontSize: '1.5rem', fontWeight: 700, color: '#1e293b' }}>MedicaPeru</span>
         </div>
-        <nav>
+        <nav style={{ display: 'flex', gap: '12px' }}>
           {!user ? (
             <>
-              <Link to="/login" className="btn-primary" style={{ marginRight: '10px' }}>Iniciar sesión</Link>
-              <Link to="/register" className="btn-secondary">Registrarse</Link>
+              <Link to="/login" style={{
+                padding: '10px 22px', borderRadius: '8px',
+                background: '#2563eb', color: 'white',
+                textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem'
+              }}>Iniciar sesión</Link>
+              <Link to="/register" style={{
+                padding: '10px 22px', borderRadius: '8px',
+                background: '#f1f5f9', color: '#1e293b',
+                textDecoration: 'none', fontWeight: 600, fontSize: '0.95rem',
+                border: '1px solid #e2e8f0'
+              }}>Registrarse</Link>
             </>
           ) : (
-            <Link to="/dashboard" className="btn-primary">Ir a Dashboard</Link>
+            <Link to="/dashboard" style={{
+              padding: '10px 22px', borderRadius: '8px',
+              background: '#2563eb', color: 'white',
+              textDecoration: 'none', fontWeight: 600
+            }}>Mi Dashboard</Link>
           )}
         </nav>
       </header>
 
       {/* Hero */}
-      <section className="hero animate-fade">
-        <div style={{ position: 'relative', zIndex: 2 }}>
-          <h1>Atención médica inteligente</h1>
-          <p>Conectamos doctores y pacientes con tecnología de vanguardia: gestión de pacientes, llamadas VoIP y reconocimiento facial.</p>
-          {!user && (
-            <Link to="/register" className="btn-primary" style={{ background: 'white', color: '#2563eb', padding: '14px 36px', fontSize: '1.1rem' }}>
-              Comenzar ahora
-            </Link>
-          )}
-          <div className="stats">
-            <div className="stat-item">
-              <div className="stat-number">+200</div>
-              <div className="stat-label">Pacientes atendidos</div>
+      <section style={{
+        background: 'linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%)',
+        color: 'white', padding: '80px 40px', textAlign: 'center'
+      }}>
+        <h1 style={{ fontSize: '2.8rem', fontWeight: 800, marginBottom: '16px', lineHeight: 1.2 }}>
+          Atención médica inteligente
+        </h1>
+        <p style={{ fontSize: '1.1rem', opacity: 0.9, maxWidth: '560px', margin: '0 auto 32px', lineHeight: 1.6 }}>
+          Gestión de pacientes, llamadas VoIP y reconocimiento facial en un solo lugar.
+        </p>
+        {!user && (
+          <Link to="/register" style={{
+            display: 'inline-block', padding: '14px 36px',
+            background: 'white', color: '#2563eb',
+            borderRadius: '10px', fontWeight: 700, fontSize: '1rem',
+            textDecoration: 'none', boxShadow: '0 4px 14px rgba(0,0,0,0.15)'
+          }}>
+            Comenzar ahora →
+          </Link>
+        )}
+
+        {/* Stats */}
+        <div style={{
+          display: 'flex', justifyContent: 'center', gap: '48px',
+          marginTop: '48px', flexWrap: 'wrap'
+        }}>
+          {[
+            { num: '+200', label: 'Pacientes atendidos' },
+            { num: '+50', label: 'Doctores registrados' },
+            { num: '24/7', label: 'Disponibilidad' },
+          ].map((s, i) => (
+            <div key={i} style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 800 }}>{s.num}</div>
+              <div style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '4px' }}>{s.label}</div>
             </div>
-            <div className="stat-item">
-              <div className="stat-number">+50</div>
-              <div className="stat-label">Doctores registrados</div>
-            </div>
-            <div className="stat-item">
-              <div className="stat-number">24/7</div>
-              <div className="stat-label">Disponibilidad</div>
-            </div>
-          </div>
+          ))}
         </div>
-        {/* Fondo decorativo */}
-        <div style={{ position: 'absolute', top: '-50%', right: '-20%', width: '400px', height: '400px', background: 'rgba(255,255,255,0.05)', borderRadius: '50%' }} />
-        <div style={{ position: 'absolute', bottom: '-30%', left: '-10%', width: '300px', height: '300px', background: 'rgba(255,255,255,0.03)', borderRadius: '50%' }} />
       </section>
 
       {/* Características */}
-      <section style={{ marginBottom: '40px' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '24px', fontSize: '2rem' }}>¿Qué ofrecemos?</h2>
-        <div className="feature-grid">
-          <div className="feature-card animate-fade" style={{ animationDelay: '0.1s' }}>
-            <div className="feature-icon">🔐</div>
-            <div className="feature-title">Login seguro</div>
-            <div className="feature-desc">Reconocimiento facial y autenticación por usuario/contraseña para proteger tus datos.</div>
-          </div>
-          <div className="feature-card animate-fade" style={{ animationDelay: '0.2s' }}>
-            <div className="feature-icon">📞</div>
-            <div className="feature-title">Llamadas VoIP</div>
-            <div className="feature-desc">Integración con Asterisk para Click to Call y detección automática de llamadas entrantes.</div>
-          </div>
-          <div className="feature-card animate-fade" style={{ animationDelay: '0.3s' }}>
-            <div className="feature-icon">📋</div>
-            <div className="feature-title">Gestión de pacientes</div>
-            <div className="feature-desc">CRUD completo para doctores: crear, editar, eliminar y listar pacientes fácilmente.</div>
-          </div>
-          <div className="feature-card animate-fade" style={{ animationDelay: '0.4s' }}>
-            <div className="feature-icon">📊</div>
-            <div className="feature-title">Métricas en tiempo real</div>
-            <div className="feature-desc">Dashboard con estadísticas de llamadas y pacientes para un mejor seguimiento.</div>
-          </div>
+      <section style={{ padding: '64px 40px', maxWidth: '1100px', margin: '0 auto' }}>
+        <h2 style={{ textAlign: 'center', fontSize: '1.8rem', fontWeight: 700, marginBottom: '40px', color: '#1e293b' }}>
+          ¿Qué ofrecemos?
+        </h2>
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '24px'
+        }}>
+          {[
+            { icon: '🔐', title: 'Login seguro', desc: 'Reconocimiento facial y autenticación por contraseña.' },
+            { icon: '📞', title: 'Llamadas VoIP', desc: 'Click to Call y detección automática con Asterisk.' },
+            { icon: '📋', title: 'Gestión de pacientes', desc: 'CRUD completo: crear, editar, eliminar y listar.' },
+            { icon: '📊', title: 'Métricas en tiempo real', desc: 'Dashboard con estadísticas y seguimiento.' },
+          ].map((f, i) => (
+            <div key={i} style={{
+              background: 'white', borderRadius: '14px', padding: '28px 24px',
+              boxShadow: '0 2px 12px rgba(0,0,0,0.05)', textAlign: 'center',
+              border: '1px solid #f1f5f9'
+            }}>
+              <div style={{ fontSize: '2.4rem', marginBottom: '12px' }}>{f.icon}</div>
+              <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '8px', color: '#1e293b' }}>{f.title}</div>
+              <div style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.5 }}>{f.desc}</div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Testimonios o llamado a la acción */}
-      <section style={{ textAlign: 'center', padding: '20px 0' }}>
-        <div className="card" style={{ maxWidth: '700px', margin: '0 auto' }}>
-          <h3>Únete a MedicaPeru</h3>
-          <p style={{ color: '#475569', marginBottom: '16px' }}>
-            Simplifica la gestión de tu clínica y mejora la atención a tus pacientes.
-          </p>
-          {!user && (
-            <Link to="/register" className="btn-primary">Regístrate gratis</Link>
-          )}
-        </div>
-      </section>
+      {/* CTA */}
+      {!user && (
+        <section style={{ padding: '0 40px 64px', textAlign: 'center' }}>
+          <div style={{
+            background: 'white', borderRadius: '16px', padding: '40px',
+            maxWidth: '600px', margin: '0 auto',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.06)', border: '1px solid #e2e8f0'
+          }}>
+            <h3 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '12px', color: '#1e293b' }}>
+              Únete a MedicaPeru
+            </h3>
+            <p style={{ color: '#64748b', marginBottom: '24px', lineHeight: 1.6 }}>
+              Simplifica la gestión de tu clínica y mejora la atención a tus pacientes.
+            </p>
+            <Link to="/register" style={{
+              display: 'inline-block', padding: '12px 32px',
+              background: '#2563eb', color: 'white',
+              borderRadius: '8px', fontWeight: 600, textDecoration: 'none'
+            }}>Regístrate gratis</Link>
+          </div>
+        </section>
+      )}
 
-      {/* Footer simple */}
-      <footer style={{ marginTop: '40px', textAlign: 'center', color: '#94a3b8', fontSize: '0.9rem', borderTop: '1px solid #e2e8f0', paddingTop: '20px' }}>
-        © 2025 MedicaPeru. Todos los derechos reservados.
+      {/* Footer */}
+      <footer style={{
+        textAlign: 'center', padding: '24px 40px',
+        borderTop: '1px solid #e2e8f0', color: '#94a3b8', fontSize: '0.85rem',
+        background: 'white'
+      }}>
+        © 2026 MedicaPeru — Sistema de gestión clínica
       </footer>
+
     </div>
   );
 };
