@@ -1,175 +1,219 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import CallNotification from './CallNotification';
-import socket, { joinRoom } from '../services/socket';
-import { IncomingCallAlert } from './CallPanel';
+import socket from '../services/socket';
 
 const DashboardPatient = () => {
   const { user, logout } = useAuth();
   const [citas, setCitas] = useState([]);
   const [incomingCall, setIncomingCall] = useState(null);
-  const [incomingOffer, setIncomingOffer] = useState(null);
-  const [callerSocketId, setCallerSocketId] = useState(null);
-  const [callerName, setCallerName] = useState('');
-  const [callState, setCallState] = useState('idle');
-  const [peerConnection, setPeerConnection] = useState(null);
-  const [localStream, setLocalStream] = useState(null);
-  const remoteAudioRef = useRef(null);
-
-  useEffect(() => {
-    if (user?.id) joinRoom(user.id);
-  }, [user]);
+  const [activeTab, setActiveTab] = useState('perfil');
 
   useEffect(() => {
     socket.on('llamada-entrante', (data) => setIncomingCall(data));
-    socket.on('incoming-call', ({ from, offer, callerName: name }) => {
-      setCallerSocketId(from);
-      setIncomingOffer(offer);
-      setCallerName(name || 'Doctor');
-    });
-    socket.on('call-ended', () => {
-      hangupCall();
-    });
-    return () => {
-      socket.off('llamada-entrante');
-      socket.off('incoming-call');
-      socket.off('call-ended');
-    };
+    return () => socket.off('llamada-entrante');
   }, []);
-
-  const getLocalStream = async () => {
-    if (localStream) return localStream;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      setLocalStream(stream);
-      return stream;
-    } catch (err) {
-      alert('Error al acceder al micrófono');
-      return null;
-    }
-  };
-
-  const answerIncomingCall = async () => {
-    const stream = await getLocalStream();
-    if (!stream) return;
-    setIncomingOffer(null);
-    setCallState('connected');
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-    stream.getTracks().forEach(t => pc.addTrack(t, stream));
-    pc.onicecandidate = (e) => {
-      if (e.candidate) socket.emit('ice-candidate', { targetSocketId: callerSocketId, candidate: e.candidate });
-    };
-    pc.ontrack = (e) => {
-      if (remoteAudioRef.current) remoteAudioRef.current.srcObject = e.streams[0];
-    };
-    await pc.setRemoteDescription(new RTCSessionDescription(incomingOffer));
-    const answer = await pc.createAnswer();
-    await pc.setLocalDescription(answer);
-    socket.emit('accept-call', { targetSocketId: callerSocketId, answer });
-    setPeerConnection(pc);
-  };
-
-  const hangupCall = () => {
-    if (peerConnection) peerConnection.close();
-    if (localStream) localStream.getTracks().forEach(t => t.stop());
-    setPeerConnection(null);
-    setLocalStream(null);
-    setCallState('idle');
-    setIncomingOffer(null);
-    setCallerSocketId(null);
-    setCallerName('');
-  };
-
-  const rejectCall = () => {
-    if (callerSocketId) socket.emit('end-call', { targetSocketId: callerSocketId });
-    setIncomingOffer(null);
-    setCallerSocketId(null);
-    setCallerName('');
-  };
 
   useEffect(() => {
     api.get('/citas').then(r => setCitas(r.data)).catch(() => {});
   }, []);
 
+  const citasPendientes = citas.filter(c => c.estado === 'pendiente').length;
+
+  const tabs = [
+    { id: 'perfil', label: '👤 Mi Perfil' },
+    { id: 'citas', label: '📅 Mis Citas' },
+  ];
+
   return (
-    <div className="app-container">
-      <audio ref={remoteAudioRef} autoPlay />
+    <div style={{ minHeight: '100vh', background: '#f8fafc' }}>
 
-      {incomingOffer && (
-        <IncomingCallAlert
-          callerName={callerName}
-          onAccept={answerIncomingCall}
-          onReject={rejectCall}
-        />
-      )}
-
-      {callState === 'connected' && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          background: 'rgba(0,0,0,0.5)', display: 'flex',
-          alignItems: 'center', justifyContent: 'center', zIndex: 2000
-        }}>
-          <div style={{
-            background: '#fff', borderRadius: '16px', padding: '32px',
-            textAlign: 'center', minWidth: '320px',
-            boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
-          }}>
-            <div style={{ width: '80px', height: '80px', borderRadius: '50%',
-              background: '#e0e7ff', display: 'flex', alignItems: 'center',
-              justifyContent: 'center', fontSize: '2rem', margin: '0 auto 16px' }}>
-              👤
-            </div>
-            <div style={{ color: '#22c55e', fontWeight: 600, marginBottom: '8px' }}>🔵 En llamada</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 600, marginBottom: '4px' }}>{callerName}</div>
-            <div style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '24px' }}>En curso</div>
-            <button
-              onClick={hangupCall}
-              style={{
-                background: '#ef4444', color: '#fff', border: 'none',
-                borderRadius: '50%', width: '64px', height: '64px',
-                fontSize: '1.5rem', cursor: 'pointer'
-              }}
-            >📞</button>
+      {/* Header */}
+      <header style={{
+        background: 'white', borderBottom: '1px solid #e2e8f0',
+        padding: '16px 32px', display: 'flex',
+        justifyContent: 'space-between', alignItems: 'center',
+        position: 'sticky', top: 0, zIndex: 100,
+        boxShadow: '0 1px 8px rgba(0,0,0,0.05)'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <span style={{ fontSize: '1.6rem' }}>🏥</span>
+          <div>
+            <div style={{ fontWeight: 700, color: '#1e293b', fontSize: '1rem' }}>MedicaPeru</div>
+            <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Portal del Paciente</div>
           </div>
         </div>
-      )}
-
-      <div className="header-actions">
-        <span style={{ fontWeight: 500 }}>🧑‍⚕️ {user?.username}</span>
-        <button onClick={logout} className="btn-secondary">Cerrar sesion</button>
-      </div>
-
-      <h2 style={{ marginBottom: '20px' }}>Mi Perfil</h2>
-
-      <div className="metric-grid">
-        <div className="metric-card">
-          <div className="number">{user?.username}</div>
-          <div className="label">Usuario</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontWeight: 600, color: '#1e293b', fontSize: '0.95rem' }}>🧑‍⚕️ {user?.username}</div>
+            <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Paciente</div>
+          </div>
+          <button onClick={logout} style={{
+            padding: '8px 18px', borderRadius: '8px',
+            background: '#f1f5f9', border: '1px solid #e2e8f0',
+            color: '#475569', fontWeight: 600, cursor: 'pointer', fontSize: '0.9rem'
+          }}>Salir</button>
         </div>
-        <div className="metric-card">
-          <div className="number">{user?.telefono || '—'}</div>
-          <div className="label">Telefono</div>
-        </div>
-        <div className="metric-card">
-          <div className="number">{citas.length}</div>
-          <div className="label">Citas</div>
-        </div>
-      </div>
+      </header>
 
-      <div className="card">
-        <h3 style={{ marginBottom: '12px' }}>📅 Mis Citas</h3>
-        {citas.length === 0 ? (
-          <p style={{ color: '#64748b' }}>No tienes citas programadas.</p>
-        ) : (
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            {citas.map(c => (
-              <li key={c.id} style={{ padding: '12px 0', borderBottom: '1px solid #e2e8f0' }}>
-                <strong>{new Date(c.fecha).toLocaleString()}</strong> — {c.motivo}
-              </li>
-            ))}
-          </ul>
+      <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px' }}>
+
+        {/* Métricas */}
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
+          gap: '16px', marginBottom: '28px'
+        }}>
+          {[
+            { value: user?.username, label: 'Usuario', icon: '👤', color: '#dbeafe' },
+            { value: user?.telefono || '—', label: 'Teléfono', icon: '📱', color: '#d1fae5' },
+            { value: citas.length, label: 'Total citas', icon: '📅', color: '#fef3c7' },
+          ].map((m, i) => (
+            <div key={i} style={{
+              background: 'white', borderRadius: '14px', padding: '18px',
+              boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
+              border: '1px solid #f1f5f9', textAlign: 'center'
+            }}>
+              <div style={{
+                width: '40px', height: '40px', borderRadius: '10px',
+                background: m.color, display: 'flex', alignItems: 'center',
+                justifyContent: 'center', fontSize: '1.2rem', margin: '0 auto 10px'
+              }}>{m.icon}</div>
+              <div style={{
+                fontSize: i === 0 ? '1rem' : '1.4rem',
+                fontWeight: 700, color: '#1e293b', lineHeight: 1.2
+              }}>{m.value}</div>
+              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '4px' }}>{m.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Tabs */}
+        <div style={{
+          display: 'flex', gap: '4px', background: 'white',
+          borderRadius: '12px', padding: '6px',
+          boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
+          marginBottom: '24px', border: '1px solid #f1f5f9'
+        }}>
+          {tabs.map(t => (
+            <button key={t.id} onClick={() => setActiveTab(t.id)} style={{
+              flex: 1, padding: '10px', borderRadius: '8px', border: 'none',
+              background: activeTab === t.id ? '#2563eb' : 'transparent',
+              color: activeTab === t.id ? 'white' : '#64748b',
+              fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem',
+              transition: 'all 0.2s'
+            }}>{t.label}</button>
+          ))}
+        </div>
+
+        {/* Tab: Perfil */}
+        {activeTab === 'perfil' && (
+          <div style={{
+            background: 'white', borderRadius: '14px', padding: '28px',
+            boxShadow: '0 1px 6px rgba(0,0,0,0.06)', border: '1px solid #f1f5f9'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '28px' }}>
+              <div style={{
+                width: '72px', height: '72px', borderRadius: '50%',
+                background: 'linear-gradient(135deg, #dbeafe, #ede9fe)',
+                display: 'flex', alignItems: 'center',
+                justifyContent: 'center', fontSize: '2rem', flexShrink: 0
+              }}>👤</div>
+              <div>
+                <h2 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>
+                  {user?.username}
+                </h2>
+                <span style={{
+                  padding: '3px 12px', borderRadius: '20px',
+                  background: '#dbeafe', color: '#2563eb',
+                  fontSize: '0.8rem', fontWeight: 600
+                }}>Paciente</span>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gap: '12px' }}>
+              {[
+                { label: 'Nombre de usuario', value: user?.username, icon: '👤' },
+                { label: 'Teléfono', value: user?.telefono || 'No registrado', icon: '📱' },
+                { label: 'Citas pendientes', value: citasPendientes, icon: '⏳' },
+                { label: 'Total de citas', value: citas.length, icon: '📅' },
+              ].map((item, i) => (
+                <div key={i} style={{
+                  display: 'flex', alignItems: 'center', gap: '14px',
+                  padding: '14px 16px', background: '#f8fafc',
+                  borderRadius: '10px', border: '1px solid #f1f5f9'
+                }}>
+                  <span style={{ fontSize: '1.2rem' }}>{item.icon}</span>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginBottom: '2px' }}>{item.label}</div>
+                    <div style={{ fontWeight: 600, color: '#1e293b', fontSize: '0.95rem' }}>{item.value}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
+
+        {/* Tab: Citas */}
+        {activeTab === 'citas' && (
+          <div style={{
+            background: 'white', borderRadius: '14px', padding: '24px',
+            boxShadow: '0 1px 6px rgba(0,0,0,0.06)', border: '1px solid #f1f5f9'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h3 style={{ color: '#1e293b' }}>📅 Mis Citas</h3>
+              {citasPendientes > 0 && (
+                <span style={{
+                  padding: '4px 12px', borderRadius: '20px',
+                  background: '#fef3c7', color: '#d97706',
+                  fontSize: '0.82rem', fontWeight: 600
+                }}>{citasPendientes} pendiente{citasPendientes > 1 ? 's' : ''}</span>
+              )}
+            </div>
+
+            {citas.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📭</div>
+                <p style={{ color: '#94a3b8', fontSize: '0.95rem' }}>No tienes citas programadas.</p>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gap: '12px' }}>
+                {citas.map(c => (
+                  <div key={c.id} style={{
+                    padding: '16px', borderRadius: '10px',
+                    border: '1px solid #f1f5f9', background: '#fafafa',
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+                  }}>
+                    <div>
+                      <div style={{ fontWeight: 600, color: '#1e293b', marginBottom: '4px' }}>
+                        {c.motivo || 'Sin motivo especificado'}
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                        🕐 {new Date(c.fecha).toLocaleString()}
+                      </div>
+                      {c.doctor_nombre && (
+                        <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '2px' }}>
+                          👨‍⚕️ Dr. {c.doctor_nombre}
+                        </div>
+                      )}
+                    </div>
+                    <span style={{
+                      padding: '4px 12px', borderRadius: '20px',
+                      fontSize: '0.78rem', fontWeight: 600, flexShrink: 0,
+                      background: c.estado === 'pendiente' ? '#fef3c7'
+                        : c.estado === 'confirmada' ? '#d1fae5'
+                        : c.estado === 'completada' ? '#dbeafe' : '#fee2e2',
+                      color: c.estado === 'pendiente' ? '#d97706'
+                        : c.estado === 'confirmada' ? '#059669'
+                        : c.estado === 'completada' ? '#2563eb' : '#dc2626'
+                    }}>{c.estado}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
       </div>
 
       {incomingCall && (
