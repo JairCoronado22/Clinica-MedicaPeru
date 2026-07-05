@@ -22,11 +22,7 @@ const Register = () => {
     }
     try {
       const res = await api.post('/auth/register', {
-        username,
-        password,
-        role,
-        telefono,
-        faceDescriptor,
+        username, password, role, telefono, faceDescriptor,
       });
       login(res.data.token, res.data.user);
       navigate('/dashboard');
@@ -37,8 +33,7 @@ const Register = () => {
 
   return (
     <div style={{
-      minHeight: '100vh',
-      background: 'linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%)',
+      minHeight: '100vh', background: 'linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%)',
       display: 'flex', flexDirection: 'column'
     }}>
 
@@ -48,7 +43,9 @@ const Register = () => {
         justifyContent: 'space-between', background: 'white',
         borderBottom: '1px solid #e2e8f0'
       }}>
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+        <Link to="/" style={{
+          display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none'
+        }}>
           <span style={{ fontSize: '1.5rem' }}>🏥</span>
           <span style={{ fontWeight: 700, color: '#1e293b', fontSize: '1.1rem' }}>MedicaPeru</span>
         </Link>
@@ -82,8 +79,11 @@ const Register = () => {
             </p>
           </div>
 
-          {/* Indicador de pasos */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', justifyContent: 'center' }}>
+          {/* Pasos */}
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '8px',
+            marginBottom: '28px', justifyContent: 'center'
+          }}>
             {[1, 2].map((s) => (
               <React.Fragment key={s}>
                 <div style={{
@@ -103,7 +103,10 @@ const Register = () => {
               </React.Fragment>
             ))}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '80px', marginBottom: '28px' }}>
+          <div style={{
+            display: 'flex', justifyContent: 'center', gap: '80px',
+            marginBottom: '28px', marginTop: '-16px'
+          }}>
             <span style={{ fontSize: '0.75rem', color: step >= 1 ? '#2563eb' : '#94a3b8', fontWeight: 600 }}>Datos</span>
             <span style={{ fontSize: '0.75rem', color: step >= 2 ? '#2563eb' : '#94a3b8', fontWeight: 600 }}>Rostro</span>
           </div>
@@ -115,7 +118,7 @@ const Register = () => {
           }}>
             <form onSubmit={handleSubmit}>
 
-              {/* Paso 1 — Datos */}
+              {/* Paso 1 */}
               {step === 1 && (
                 <div>
                   <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#1e293b', marginBottom: '20px' }}>
@@ -130,9 +133,13 @@ const Register = () => {
                       <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '1rem' }}>👤</span>
                       <input
                         type="text" placeholder="Ej: juan_perez"
-                        className="input-field"
                         value={username} onChange={(e) => setUsername(e.target.value)} required
-                        style={{ paddingLeft: '36px' }}
+                        style={{
+                          width: '100%', padding: '11px 12px 11px 36px',
+                          borderRadius: '8px', border: '1px solid #e2e8f0',
+                          fontSize: '0.95rem', boxSizing: 'border-box',
+                          outline: 'none', background: '#fafafa'
+                        }}
                       />
                     </div>
                   </div>
@@ -145,9 +152,13 @@ const Register = () => {
                       <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '1rem' }}>🔒</span>
                       <input
                         type="password" placeholder="Mínimo 6 caracteres"
-                        className="input-field"
                         value={password} onChange={(e) => setPassword(e.target.value)} required
-                        style={{ paddingLeft: '36px' }}
+                        style={{
+                          width: '100%', padding: '11px 12px 11px 36px',
+                          borderRadius: '8px', border: '1px solid #e2e8f0',
+                          fontSize: '0.95rem', boxSizing: 'border-box',
+                          outline: 'none', background: '#fafafa'
+                        }}
                       />
                     </div>
                   </div>
@@ -160,9 +171,13 @@ const Register = () => {
                       <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '1rem' }}>📱</span>
                       <input
                         type="text" placeholder="Ej: 1001"
-                        className="input-field"
                         value={telefono} onChange={(e) => setTelefono(e.target.value)} required
-                        style={{ paddingLeft: '36px' }}
+                        style={{
+                          width: '100%', padding: '11px 12px 11px 36px',
+                          borderRadius: '8px', border: '1px solid #e2e8f0',
+                          fontSize: '0.95rem', boxSizing: 'border-box',
+                          outline: 'none', background: '#fafafa'
+                        }}
                       />
                     </div>
                   </div>
@@ -173,7 +188,7 @@ const Register = () => {
                     </label>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                       {[
-                        { value: 'patient', label: 'Paciente', icon: '👤' },
+                        { value: 'patient', label: 'Paciente', icon: '🧑‍⚕️' },
                         { value: 'doctor', label: 'Doctor', icon: '👨‍⚕️' },
                       ].map(r => (
                         <div key={r.value} onClick={() => setRole(r.value)} style={{
@@ -197,13 +212,18 @@ const Register = () => {
                       return;
                     }
                     setStep(2);
-                  }} className="btn-primary" style={{ width: '100%', padding: '13px' }}>
+                  }} style={{
+                    width: '100%', padding: '13px',
+                    background: '#2563eb', color: 'white',
+                    border: 'none', borderRadius: '10px',
+                    fontWeight: 700, fontSize: '1rem', cursor: 'pointer'
+                  }}>
                     Continuar →
                   </button>
                 </div>
               )}
 
-              {/* Paso 2 — Rostro */}
+              {/* Paso 2 */}
               {step === 2 && (
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
@@ -212,7 +232,7 @@ const Register = () => {
                       color: '#64748b', fontSize: '1.2rem', padding: '4px'
                     }}>←</button>
                     <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#1e293b' }}>
-                       Registro facial
+                      😊 Registro facial
                     </h3>
                   </div>
 
@@ -221,7 +241,7 @@ const Register = () => {
                     marginBottom: '16px', border: '1px solid #e2e8f0'
                   }}>
                     <p style={{ fontSize: '0.85rem', color: '#475569', margin: 0, lineHeight: 1.5 }}>
-                      📷 Mira a la cámara con buena iluminación y presiona <strong>Capturar rostro</strong>.
+                      📷 Mira a la cámara, asegúrate de tener buena iluminación y presiona <strong>Capturar rostro</strong>.
                     </p>
                   </div>
 
@@ -229,9 +249,11 @@ const Register = () => {
                     <FaceCapture onCapture={(desc) => setFaceDescriptor(desc)} buttonText="Capturar rostro" />
                   </div>
 
-                  <button type="submit" className="btn-primary" disabled={!faceDescriptor} style={{
+                  <button type="submit" disabled={!faceDescriptor} style={{
                     width: '100%', padding: '13px',
                     background: faceDescriptor ? '#2563eb' : '#cbd5e1',
+                    color: 'white', border: 'none', borderRadius: '10px',
+                    fontWeight: 700, fontSize: '1rem',
                     cursor: faceDescriptor ? 'pointer' : 'not-allowed'
                   }}>
                     {faceDescriptor ? '✅ Completar registro' : 'Captura tu rostro primero'}

@@ -39,7 +39,7 @@ const Home = () => {
               padding: '10px 22px', borderRadius: '8px',
               background: '#2563eb', color: 'white',
               textDecoration: 'none', fontWeight: 600
-            }}>Ir a Dashboard</Link>
+            }}>Mi Dashboard</Link>
           )}
         </nav>
       </header>
@@ -47,8 +47,7 @@ const Home = () => {
       {/* Hero */}
       <section style={{
         background: 'linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%)',
-        color: 'white', padding: '90px 40px', textAlign: 'center',
-        position: 'relative', overflow: 'hidden'
+        color: 'white', padding: '90px 40px', textAlign: 'center', position: 'relative', overflow: 'hidden'
       }}>
         <div style={{ position: 'relative', zIndex: 2 }}>
           <span style={{
@@ -60,7 +59,7 @@ const Home = () => {
             Atención médica<br />inteligente
           </h1>
           <p style={{ fontSize: '1.1rem', opacity: 0.9, maxWidth: '520px', margin: '0 auto 36px', lineHeight: 1.6 }}>
-            Conectamos doctores y pacientes con tecnología de vanguardia: gestión de pacientes, llamadas VoIP y reconocimiento facial.
+            Conectamos doctores y pacientes con tecnología de vanguardia: gestión clínica, llamadas VoIP y reconocimiento facial.
           </p>
           {!user && (
             <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -69,7 +68,7 @@ const Home = () => {
                 background: 'white', color: '#2563eb',
                 borderRadius: '10px', fontWeight: 700, fontSize: '1rem',
                 textDecoration: 'none', boxShadow: '0 4px 14px rgba(0,0,0,0.15)'
-              }}>Comenzar ahora →</Link>
+              }}>Comenzar gratis →</Link>
               <Link to="/login" style={{
                 display: 'inline-block', padding: '14px 36px',
                 background: 'rgba(255,255,255,0.15)', color: 'white',
@@ -110,15 +109,15 @@ const Home = () => {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '24px' }}>
           {[
-            { icon: '🔐', title: 'Login seguro', desc: 'Reconocimiento facial y autenticación por usuario/contraseña para proteger tus datos.' },
-            { icon: '📞', title: 'Llamadas VoIP', desc: 'Integración con Asterisk para Click to Call y detección automática de llamadas entrantes.' },
-            { icon: '📋', title: 'Gestión de pacientes', desc: 'CRUD completo para doctores: crear, editar, eliminar y listar pacientes fácilmente.' },
-            { icon: '📊', title: 'Métricas en tiempo real', desc: 'Dashboard con estadísticas de llamadas y pacientes para un mejor seguimiento.' },
+            { icon: '🔐', title: 'Login seguro', desc: 'Reconocimiento facial y autenticación por contraseña para proteger el acceso.' },
+            { icon: '📞', title: 'Llamadas VoIP', desc: 'Click to Call y detección automática de llamadas entrantes con Asterisk.' },
+            { icon: '📋', title: 'Gestión de pacientes', desc: 'CRUD completo: crear, editar, eliminar y listar pacientes fácilmente.' },
+            { icon: '📊', title: 'Métricas en tiempo real', desc: 'Dashboard con estadísticas de citas y pacientes para mejor seguimiento.' },
           ].map((f, i) => (
             <div key={i} style={{
               background: 'white', borderRadius: '16px', padding: '28px 24px',
               boxShadow: '0 2px 12px rgba(0,0,0,0.05)', textAlign: 'center',
-              border: '1px solid #f1f5f9'
+              border: '1px solid #f1f5f9', transition: 'transform 0.2s'
             }}>
               <div style={{
                 width: '56px', height: '56px', borderRadius: '14px',
@@ -175,10 +174,10 @@ const Home = () => {
             maxWidth: '700px', margin: '0 auto', color: 'white'
           }}>
             <h3 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '12px' }}>
-              Únete a MedicaPeru
+              ¿Listo para empezar?
             </h3>
             <p style={{ opacity: 0.85, marginBottom: '28px', fontSize: '1rem', lineHeight: 1.6 }}>
-              Simplifica la gestión de tu clínica y mejora la atención a tus pacientes.
+              Únete a MedicaPeru y simplifica la gestión de tu clínica hoy mismo.
             </p>
             <Link to="/register" style={{
               display: 'inline-block', padding: '14px 40px',
@@ -200,7 +199,7 @@ const Home = () => {
           <span style={{ fontSize: '1.2rem' }}>🏥</span>
           <span style={{ fontWeight: 700, color: '#475569', marginLeft: '6px' }}>MedicaPeru</span>
         </div>
-        © 2026 MedicaPeru. Todos los derechos reservados.
+        © 2026 MedicaPeru — Sistema de gestión clínica. Todos los derechos reservados.
       </footer>
 
     </div>
