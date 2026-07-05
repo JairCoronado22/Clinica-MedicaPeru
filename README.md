@@ -213,7 +213,7 @@ cd frontend
 npm run build
 
 # 2. Subir build a la VM
-rsync -a build/ ubuntu@57.156.67.91:/var/www/html/
+rsync -avh build/ ubuntu@57.156.67.91:/var/www/html/
 
 # 3. En la VM: ver resultado
 curl http://localhost/ | head -5
