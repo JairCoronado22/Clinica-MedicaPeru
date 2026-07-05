@@ -203,21 +203,40 @@ location /            → archivos estáticos
 
 ### Comandos de administración
 
+#### Actualizar frontend (build local + subir a VM)
+
+Build en tu PC (más rápido) y luego subes solo la build a la VM:
+
 ```bash
-# SSH a la VM
+# 1. En tu PC: build
+cd frontend
+npm run build
+
+# 2. Subir build a la VM
+rsync -a build/ ubuntu@57.156.67.91:/var/www/html/
+
+# 3. En la VM: ver resultado
+curl http://localhost/ | head -5
+```
+
+#### Actualizar backend (pull + restart)
+
+```bash
+ssh ubuntu@57.156.67.91
+cd ~/clinica-medicaperu
+git fetch origin
+git pull origin main
+sudo systemctl restart clinica-backend
+```
+
+#### Comandos generales en la VM
+
+```bash
+# SSH
 ssh ubuntu@57.156.67.91
 
 # Ver URL actual del túnel
 url
-
-# Actualizar código y redeploy
-cd ~/clinica-medicaperu
-git fetch origin
-git pull origin main
-cd frontend
-npm run build
-sudo rsync -a build/ /var/www/html/
-sudo systemctl restart clinica-backend
 
 # Ver estado de servicios
 sudo systemctl status clinica-backend
