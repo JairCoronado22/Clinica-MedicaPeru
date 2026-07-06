@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import logger from '../utils/logger';
+import { formatCitaDate } from '../utils/formatDate';
 import PatientList from './PatientList';
 import PatientForm from './PatientForm';
 import CallNotification from './CallNotification';
@@ -336,7 +337,7 @@ const DashboardDoctor = () => {
                     }}>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.paciente_nombre || '—'}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{new Date(c.fecha).toLocaleString()}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{formatCitaDate(c)}</div>
                       </div>
                       <span style={{
                         padding: '2px 8px', borderRadius: '20px', fontSize: '0.72rem', fontWeight: 600, flexShrink: 0,
@@ -426,7 +427,7 @@ const DashboardDoctor = () => {
                     {citas.map(c => (
                       <tr key={c.id} style={{ borderBottom: '1px solid #f8fafc' }}>
                         <td style={{ padding: '10px 6px', fontWeight: 600, fontSize: '0.85rem' }}>{c.paciente_nombre || '—'}</td>
-                        <td style={{ padding: '10px 6px', fontSize: '0.82rem', color: '#475569' }}>{new Date(c.fecha).toLocaleString()}</td>
+                        <td style={{ padding: '10px 6px', fontSize: '0.82rem', color: '#475569' }}>{formatCitaDate(c)}</td>
                         <td style={{ padding: '10px 6px', fontSize: '0.82rem', color: '#475569' }}>{c.motivo || '—'}</td>
                         <td style={{ padding: '10px 6px' }}>
                           <span style={{

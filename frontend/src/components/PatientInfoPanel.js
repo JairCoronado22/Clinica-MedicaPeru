@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
+import { formatCitaDate } from '../utils/formatDate';
 
 const PatientInfoPanel = ({ patient, onClose, onCall }) => {
   const [citas, setCitas] = useState([]);
@@ -109,7 +110,7 @@ const PatientInfoPanel = ({ patient, onClose, onCall }) => {
                   {c.motivo || 'Sin motivo'}
                 </div>
                 <div style={{ color: '#64748b', fontSize: '0.78rem' }}>
-                  🕐 {new Date(c.fecha).toLocaleString()}
+                  🕐 {formatCitaDate(c)}
                 </div>
                 <span style={{
                   display: 'inline-block', marginTop: '4px',

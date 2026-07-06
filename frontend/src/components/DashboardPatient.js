@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import logger from '../utils/logger';
+import { formatCitaDate } from '../utils/formatDate';
 import CallNotification from './CallNotification';
 import socket, { joinRoom } from '../services/socket';
 import RTC_CONFIG from '../services/webrtcConfig';
@@ -513,7 +514,7 @@ const DashboardPatient = () => {
                         </div>
 
                         <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                          🕐 {new Date(c.fecha).toLocaleString()}
+                          🕐 {formatCitaDate(c)}
                         </div>
 
                         {c.doctor_nombre && (
