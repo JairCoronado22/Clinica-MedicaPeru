@@ -107,10 +107,19 @@ const DashboardDoctor = () => {
     pc.onicecandidate = (e) => {
       if (e.candidate) socket.emit('ice-candidate', { targetUserId: patient.id, candidate: e.candidate });
     };
+    pc.onicecandidateerror = (e) => {
+      logger.error('ICE candidate error', { url: e.url, code: e.errorCode, text: e.errorText });
+    };
     pc.oniceconnectionstatechange = () => {
-      console.log('ICE state:', pc.iceConnectionState);
+      logger.info('ICE state:', pc.iceConnectionState);
+      if (pc.iceConnectionState === 'failed') {
+        pc.getStats(null).then(stats => {
+          stats.forEach(r => { if (r.type === 'candidate-pair' && r.state === 'failed') logger.warn('Failed pair', r); });
+        });
+      }
     };
     pc.ontrack = (e) => {
+      logger.info('Track recibido');
       if (remoteAudioRef.current) {
         remoteAudioRef.current.srcObject = e.streams[0];
         remoteAudioRef.current.play().catch(() => {});
@@ -132,10 +141,14 @@ const DashboardDoctor = () => {
     pc.onicecandidate = (e) => {
       if (e.candidate) socket.emit('ice-candidate', { targetSocketId: callerSocketId, candidate: e.candidate });
     };
+    pc.onicecandidateerror = (e) => {
+      logger.error('ICE candidate error', { url: e.url, code: e.errorCode, text: e.errorText });
+    };
     pc.oniceconnectionstatechange = () => {
-      console.log('ICE state:', pc.iceConnectionState);
+      logger.info('ICE state:', pc.iceConnectionState);
     };
     pc.ontrack = (e) => {
+      logger.info('Track recibido');
       if (remoteAudioRef.current) {
         remoteAudioRef.current.srcObject = e.streams[0];
         remoteAudioRef.current.play().catch(() => {});

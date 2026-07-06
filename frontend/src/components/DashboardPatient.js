@@ -98,10 +98,14 @@ const DashboardPatient = () => {
     pc.onicecandidate = (e) => {
       if (e.candidate) socket.emit('ice-candidate', { targetUserId: doctor.id, candidate: e.candidate });
     };
+    pc.onicecandidateerror = (e) => {
+      logger.error('ICE candidate error', { url: e.url, code: e.errorCode, text: e.errorText });
+    };
     pc.oniceconnectionstatechange = () => {
-      console.log('ICE state:', pc.iceConnectionState);
+      logger.info('ICE state:', pc.iceConnectionState);
     };
     pc.ontrack = (e) => {
+      logger.info('Track recibido');
       if (remoteAudioRef.current) {
         remoteAudioRef.current.srcObject = e.streams[0];
         remoteAudioRef.current.play().catch(() => {});
