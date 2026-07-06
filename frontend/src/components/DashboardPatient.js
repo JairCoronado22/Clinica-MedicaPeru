@@ -373,93 +373,157 @@ const DashboardPatient = () => {
 
         {/* Tab: Citas */}
         {activeTab === 'citas' && (
-          <div style={{
-            background: 'white', borderRadius: '14px',
-            padding: isMobile ? '18px' : '24px',
-            boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
-            border: '1px solid #f1f5f9'
-          }}>
+          <div>
+            {/* Solicitar nueva cita */}
             <div style={{
-              display: 'flex',
-              flexDirection: isMobile ? 'column' : 'row',
-              justifyContent: 'space-between',
-              alignItems: isMobile ? 'flex-start' : 'center',
-              gap: isMobile ? '8px' : '0',
-              marginBottom: '20px'
+              background: 'white', borderRadius: '14px',
+              padding: isMobile ? '18px' : '24px',
+              boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
+              border: '1px solid #f1f5f9',
+              marginBottom: '16px'
             }}>
-              <h3 style={{ color: '#1e293b', margin: 0 }}>
-                📅 Mis Citas
+              <h3 style={{ color: '#1e293b', marginBottom: '16px' }}>
+                📅 Solicitar nueva cita
               </h3>
-
-              {citasPendientes > 0 && (
-                <span style={{
-                  padding: '4px 12px', borderRadius: '20px',
-                  background: '#fef3c7', color: '#d97706',
-                  fontSize: '0.82rem', fontWeight: 600
-                }}>
-                  {citasPendientes} pendiente{citasPendientes > 1 ? 's' : ''}
-                </span>
-              )}
+              <form onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  const fd = new FormData(e.target);
+                  await api.post('/citas', {
+                    paciente_id: user.id,
+                    doctor_id: fd.get('doctor_id'),
+                    fecha: fd.get('fecha'),
+                    motivo: fd.get('motivo'),
+                  });
+                  api.get('/citas').then(r => setCitas(r.data)).catch(() => {});
+                  e.target.reset();
+                } catch (err) {
+                  alert('Error: ' + (err.response?.data?.error || err.message));
+                }
+              }}>
+                <div style={{ display: 'grid', gap: '10px' }}>
+                  <select name="doctor_id" required style={{
+                    padding: '9px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.88rem'
+                  }}>
+                    <option value="">Seleccionar doctor</option>
+                    {doctors.map(d => <option key={d.id} value={d.id}>Dr. {d.username}</option>)}
+                  </select>
+                  <input type="datetime-local" name="fecha" required style={{
+                    padding: '9px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.88rem'
+                  }} />
+                  <input type="text" name="motivo" placeholder="Motivo de la consulta" style={{
+                    padding: '9px', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.88rem'
+                  }} />
+                  <button type="submit" style={{
+                    padding: '10px', background: '#2563eb', color: 'white',
+                    border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', fontSize: '0.9rem'
+                  }}>Solicitar cita</button>
+                </div>
+              </form>
             </div>
 
-            {citas.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '40px 0' }}>
-                <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📭</div>
-                <p style={{ color: '#94a3b8', fontSize: '0.95rem' }}>
-                  No tienes citas programadas.
-                </p>
-              </div>
-            ) : (
-              <div style={{ display: 'grid', gap: '12px' }}>
-                {citas.map(c => (
-                  <div key={c.id} style={{
-                    padding: isMobile ? '14px' : '16px',
-                    borderRadius: '10px',
-                    border: '1px solid #f1f5f9',
-                    background: '#fafafa',
-                    display: 'flex',
-                    flexDirection: isMobile ? 'column' : 'row',
-                    justifyContent: 'space-between',
-                    alignItems: isMobile ? 'flex-start' : 'center',
-                    gap: isMobile ? '10px' : '14px'
+            <div style={{
+              background: 'white', borderRadius: '14px',
+              padding: isMobile ? '18px' : '24px',
+              boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
+              border: '1px solid #f1f5f9'
+            }}>
+              <div style={{
+                display: 'flex',
+                flexDirection: isMobile ? 'column' : 'row',
+                justifyContent: 'space-between',
+                alignItems: isMobile ? 'flex-start' : 'center',
+                gap: isMobile ? '8px' : '0',
+                marginBottom: '20px'
+              }}>
+                <h3 style={{ color: '#1e293b', margin: 0 }}>
+                  📅 Mis Citas
+                </h3>
+
+                {citasPendientes > 0 && (
+                  <span style={{
+                    padding: '4px 12px', borderRadius: '20px',
+                    background: '#fef3c7', color: '#d97706',
+                    fontSize: '0.82rem', fontWeight: 600
                   }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{
-                        fontWeight: 600,
-                        color: '#1e293b',
-                        marginBottom: '4px',
-                        wordBreak: 'break-word'
-                      }}>
-                        {c.motivo || 'Sin motivo especificado'}
-                      </div>
-
-                      <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
-                        🕐 {new Date(c.fecha).toLocaleString()}
-                      </div>
-
-                      {c.doctor_nombre && (
-                        <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '2px' }}>
-                          👨‍⚕️ Dr. {c.doctor_nombre}
-                        </div>
-                      )}
-                    </div>
-
-                    <span style={{
-                      padding: '4px 12px', borderRadius: '20px',
-                      fontSize: '0.78rem', fontWeight: 600, flexShrink: 0,
-                      background: c.estado === 'pendiente' ? '#fef3c7'
-                        : c.estado === 'confirmada' ? '#d1fae5'
-                        : c.estado === 'completada' ? '#dbeafe' : '#fee2e2',
-                      color: c.estado === 'pendiente' ? '#d97706'
-                        : c.estado === 'confirmada' ? '#059669'
-                        : c.estado === 'completada' ? '#2563eb' : '#dc2626'
-                    }}>
-                      {c.estado}
-                    </span>
-                  </div>
-                ))}
+                    {citasPendientes} pendiente{citasPendientes > 1 ? 's' : ''}
+                  </span>
+                )}
               </div>
-            )}
+
+              {citas.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                  <div style={{ fontSize: '3rem', marginBottom: '12px' }}>📭</div>
+                  <p style={{ color: '#94a3b8', fontSize: '0.95rem' }}>
+                    No tienes citas programadas.
+                  </p>
+                </div>
+              ) : (
+                <div style={{ display: 'grid', gap: '12px' }}>
+                  {citas.map(c => (
+                    <div key={c.id} style={{
+                      padding: isMobile ? '14px' : '16px',
+                      borderRadius: '10px',
+                      border: '1px solid #f1f5f9',
+                      background: '#fafafa',
+                      display: 'flex',
+                      flexDirection: isMobile ? 'column' : 'row',
+                      justifyContent: 'space-between',
+                      alignItems: isMobile ? 'flex-start' : 'center',
+                      gap: isMobile ? '10px' : '14px'
+                    }}>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{
+                          fontWeight: 600,
+                          color: '#1e293b',
+                          marginBottom: '4px',
+                          wordBreak: 'break-word'
+                        }}>
+                          {c.motivo || 'Sin motivo especificado'}
+                        </div>
+
+                        <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                          🕐 {new Date(c.fecha).toLocaleString()}
+                        </div>
+
+                        {c.doctor_nombre && (
+                          <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '2px' }}>
+                            👨‍⚕️ Dr. {c.doctor_nombre}
+                          </div>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
+                        <span style={{
+                          padding: '4px 12px', borderRadius: '20px',
+                          fontSize: '0.78rem', fontWeight: 600,
+                          background: c.estado === 'pendiente' ? '#fef3c7'
+                            : c.estado === 'confirmada' ? '#d1fae5'
+                            : c.estado === 'completada' ? '#dbeafe' : '#fee2e2',
+                          color: c.estado === 'pendiente' ? '#d97706'
+                            : c.estado === 'confirmada' ? '#059669'
+                            : c.estado === 'completada' ? '#2563eb' : '#dc2626'
+                        }}>
+                          {c.estado}
+                        </span>
+
+                        {c.estado === 'pendiente' && (
+                          <button onClick={async () => {
+                            try {
+                              await api.put(`/citas/${c.id}`, { estado: 'cancelada' });
+                              api.get('/citas').then(r => setCitas(r.data)).catch(() => {});
+                            } catch (e) {}
+                          }} style={{
+                            padding: '4px 10px', borderRadius: '6px', border: 'none',
+                            background: '#fee2e2', color: '#dc2626', fontWeight: 600, cursor: 'pointer', fontSize: '0.75rem'
+                          }}>Cancelar</button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

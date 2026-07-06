@@ -378,10 +378,10 @@ const DashboardDoctor = () => {
               <p style={{ color: '#94a3b8', fontSize: '0.88rem' }}>No hay citas registradas.</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '400px' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '550px' }}>
                   <thead>
                     <tr style={{ borderBottom: '2px solid #f1f5f9' }}>
-                      {['Paciente', 'Fecha', 'Motivo', 'Estado'].map(h => (
+                      {['Paciente', 'Fecha', 'Motivo', 'Estado', 'Acciones'].map(h => (
                         <th key={h} style={{ textAlign: 'left', padding: '8px 6px', fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>{h}</th>
                       ))}
                     </tr>
@@ -395,9 +395,50 @@ const DashboardDoctor = () => {
                         <td style={{ padding: '10px 6px' }}>
                           <span style={{
                             padding: '2px 8px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600,
-                            background: c.estado === 'pendiente' ? '#fef3c7' : '#d1fae5',
-                            color: c.estado === 'pendiente' ? '#d97706' : '#059669'
+                            background: c.estado === 'pendiente' ? '#fef3c7'
+                              : c.estado === 'confirmada' ? '#d1fae5'
+                              : c.estado === 'completada' ? '#dbeafe' : '#fee2e2',
+                            color: c.estado === 'pendiente' ? '#d97706'
+                              : c.estado === 'confirmada' ? '#059669'
+                              : c.estado === 'completada' ? '#2563eb' : '#dc2626'
                           }}>{c.estado}</span>
+                        </td>
+                        <td style={{ padding: '10px 6px' }}>
+                          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+                            {c.estado === 'pendiente' && (
+                              <button onClick={async () => {
+                                try {
+                                  await api.put(`/citas/${c.id}`, { estado: 'confirmada' });
+                                  loadCitas();
+                                } catch (e) {}
+                              }} style={{
+                                padding: '3px 8px', borderRadius: '6px', border: 'none',
+                                background: '#d1fae5', color: '#059669', fontWeight: 600, cursor: 'pointer', fontSize: '0.7rem'
+                              }}>Confirmar</button>
+                            )}
+                            {c.estado !== 'cancelada' && (
+                              <button onClick={async () => {
+                                try {
+                                  await api.put(`/citas/${c.id}`, { estado: 'cancelada' });
+                                  loadCitas();
+                                } catch (e) {}
+                              }} style={{
+                                padding: '3px 8px', borderRadius: '6px', border: 'none',
+                                background: '#fee2e2', color: '#dc2626', fontWeight: 600, cursor: 'pointer', fontSize: '0.7rem'
+                              }}>Cancelar</button>
+                            )}
+                            {c.estado === 'confirmada' && (
+                              <button onClick={async () => {
+                                try {
+                                  await api.put(`/citas/${c.id}`, { estado: 'completada' });
+                                  loadCitas();
+                                } catch (e) {}
+                              }} style={{
+                                padding: '3px 8px', borderRadius: '6px', border: 'none',
+                                background: '#dbeafe', color: '#2563eb', fontWeight: 600, cursor: 'pointer', fontSize: '0.7rem'
+                              }}>Completar</button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}
