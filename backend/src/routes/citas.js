@@ -47,7 +47,7 @@ router.post('/', authenticate, async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (err) {
     console.error('Error al crear cita:', err);
-    res.status(500).json({ error: 'Error al crear cita' });
+    res.status(500).json({ error: 'Error al crear cita: ' + err.message });
   }
 });
 
