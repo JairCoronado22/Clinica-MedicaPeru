@@ -7,6 +7,7 @@ import CallNotification from './CallNotification';
 import ClickToCall from './ClickToCall';
 import PatientInfoPanel from './PatientInfoPanel';
 import socket, { joinRoom } from '../services/socket';
+import RTC_CONFIG from '../services/webrtcConfig';
 import CallPanel, { IncomingCallAlert } from './CallPanel';
 
 const DashboardDoctor = () => {
@@ -87,13 +88,19 @@ const DashboardDoctor = () => {
     setTargetPatient(patient);
     setCallerName(patient.username);
     setCallState('calling');
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    const pc = new RTCPeerConnection(RTC_CONFIG);
     stream.getTracks().forEach(t => pc.addTrack(t, stream));
     pc.onicecandidate = (e) => {
       if (e.candidate) socket.emit('ice-candidate', { targetUserId: patient.id, candidate: e.candidate });
     };
+    pc.oniceconnectionstatechange = () => {
+      console.log('ICE state:', pc.iceConnectionState);
+    };
     pc.ontrack = (e) => {
-      if (remoteAudioRef.current) remoteAudioRef.current.srcObject = e.streams[0];
+      if (remoteAudioRef.current) {
+        remoteAudioRef.current.srcObject = e.streams[0];
+        remoteAudioRef.current.play().catch(() => {});
+      }
     };
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
@@ -106,13 +113,19 @@ const DashboardDoctor = () => {
     if (!stream) return;
     setIncomingOffer(null);
     setCallState('connected');
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    const pc = new RTCPeerConnection(RTC_CONFIG);
     stream.getTracks().forEach(t => pc.addTrack(t, stream));
     pc.onicecandidate = (e) => {
       if (e.candidate) socket.emit('ice-candidate', { targetSocketId: callerSocketId, candidate: e.candidate });
     };
+    pc.oniceconnectionstatechange = () => {
+      console.log('ICE state:', pc.iceConnectionState);
+    };
     pc.ontrack = (e) => {
-      if (remoteAudioRef.current) remoteAudioRef.current.srcObject = e.streams[0];
+      if (remoteAudioRef.current) {
+        remoteAudioRef.current.srcObject = e.streams[0];
+        remoteAudioRef.current.play().catch(() => {});
+      }
     };
     await pc.setRemoteDescription(new RTCSessionDescription(incomingOffer));
     const answer = await pc.createAnswer();

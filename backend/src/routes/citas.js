@@ -41,8 +41,8 @@ router.post('/', authenticate, async (req, res) => {
       return res.status(400).json({ error: 'paciente_id, doctor_id y fecha son requeridos' });
     }
     const result = await pool.query(
-      'INSERT INTO citas (paciente_id, doctor_id, fecha, motivo) VALUES ($1, $2, $3, $4) RETURNING *',
-      [paciente_id, doctor_id, fecha, motivo]
+      'INSERT INTO citas (paciente_id, doctor_id, fecha, motivo, estado) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [paciente_id, doctor_id, fecha, motivo, 'pendiente']
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {

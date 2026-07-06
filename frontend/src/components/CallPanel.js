@@ -118,7 +118,7 @@ const CallPanel = ({ inCall, isCalling, callerName, onHangup }) => {
             <div style={styles.duration}>En curso</div>
           </>
         )}
-        <audio ref={el => { if (el) el.autoplay = true; }} hidden />
+
         <div>
           {!isCalling && (
             <button
