@@ -33,79 +33,154 @@ const Login = () => {
   };
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center',
-      background: 'linear-gradient(135deg, #e0e7ff 0%, #f0f4ff 100%)',
-      padding: '20px'
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex', flexDirection: 'column',
+      background: 'linear-gradient(135deg, #e0e7ff 0%, #f0f4ff 100%)'
     }}>
-      <div className="card" style={{ maxWidth: '440px', width: '100%', padding: '32px', animation: 'fadeInUp 0.6s ease' }}>
-        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-          <span style={{ fontSize: '2.5rem' }}>🏥</span>
-          <h2 style={{ marginTop: '8px', fontSize: '1.8rem' }}>Bienvenido de nuevo</h2>
-          <p style={{ color: '#64748b' }}>Inicia sesión para acceder a tu cuenta</p>
-        </div>
 
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', justifyContent: 'center' }}>
-          <button
-            className={mode === 'password' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => setMode('password')}
-            style={{ flex: 1 }}
-          >
-            🔑 Contraseña
-          </button>
-          <button
-            className={mode === 'face' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => setMode('face')}
-            style={{ flex: 1 }}
-          >
-            😀 Facial
-          </button>
-        </div>
+      {/* Header */}
+      <header style={{
+        padding: '14px 20px', display: 'flex', alignItems: 'center',
+        justifyContent: 'space-between', background: 'white',
+        borderBottom: '1px solid #e2e8f0'
+      }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+          <span style={{ fontSize: '1.4rem' }}>🏥</span>
+          <span style={{ fontWeight: 700, color: '#1e293b', fontSize: '1rem' }}>MedicaPeru</span>
+        </Link>
+        <span style={{ fontSize: '0.82rem', color: '#64748b' }}>
+          ¿No tienes cuenta?{' '}
+          <Link to="/register" style={{ color: '#2563eb', fontWeight: 600, textDecoration: 'none' }}>
+            Regístrate
+          </Link>
+        </span>
+      </header>
 
-        {mode === 'password' && (
-          <form onSubmit={handlePasswordLogin}>
-            <div style={{ position: 'relative' }}>
-              <span style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}>👤</span>
-              <input
-                type="text"
-                placeholder="Usuario"
-                className="input-field"
-                style={{ paddingLeft: '40px' }}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </div>
-            <div style={{ position: 'relative', marginTop: '12px' }}>
-              <span style={{ position: 'absolute', left: '14px', top: '14px', color: '#94a3b8' }}>🔒</span>
-              <input
-                type="password"
-                placeholder="Contraseña"
-                className="input-field"
-                style={{ paddingLeft: '40px' }}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '20px' }}>
-              Iniciar sesión
-            </button>
-          </form>
-        )}
+      <div style={{
+        flex: 1, display: 'flex', alignItems: 'center',
+        justifyContent: 'center', padding: '24px 16px'
+      }}>
+        <div style={{ width: '100%', maxWidth: '420px' }}>
 
-        {mode === 'face' && (
-          <div style={{ textAlign: 'center' }}>
-            <p style={{ marginBottom: '16px', color: '#475569' }}>Mira a la cámara y presiona "Capturar"</p>
-            <FaceCapture onCapture={handleFaceLogin} buttonText="Iniciar sesión con rostro" />
+          {/* Título */}
+          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+            <div style={{
+              width: '56px', height: '56px', borderRadius: '16px',
+              background: 'linear-gradient(135deg, #2563eb, #7c3aed)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: '1.6rem', margin: '0 auto 14px'
+            }}>🏥</div>
+            <h1 style={{ fontSize: 'clamp(1.3rem, 5vw, 1.6rem)', fontWeight: 800, color: '#1e293b', marginBottom: '6px' }}>
+              Bienvenido de nuevo
+            </h1>
+            <p style={{ color: '#64748b', fontSize: '0.88rem' }}>
+              Inicia sesión para acceder a tu cuenta
+            </p>
           </div>
-        )}
 
-        <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '0.9rem' }}>
-          ¿No tienes cuenta? <Link to="/register" className="link">Regístrate aquí</Link>
+          {/* Card */}
+          <div style={{
+            background: 'white', borderRadius: '16px', padding: '24px 20px',
+            boxShadow: '0 4px 24px rgba(0,0,0,0.08)', border: '1px solid #f1f5f9'
+          }}>
+
+            {/* Toggle modo */}
+            <div style={{ display: 'flex', gap: '6px', marginBottom: '20px', background: '#f8fafc', borderRadius: '10px', padding: '4px' }}>
+              {[
+                { key: 'password', label: '🔑 Contraseña' },
+                { key: 'face', label: '😊 Facial' },
+              ].map(m => (
+                <button key={m.key} onClick={() => setMode(m.key)} style={{
+                  flex: 1, padding: '9px', borderRadius: '8px', border: 'none',
+                  background: mode === m.key ? '#2563eb' : 'transparent',
+                  color: mode === m.key ? 'white' : '#64748b',
+                  fontWeight: 600, cursor: 'pointer', fontSize: '0.88rem',
+                  transition: 'all 0.2s'
+                }}>{m.label}</button>
+              ))}
+            </div>
+
+            {/* Login con contraseña */}
+            {mode === 'password' && (
+              <form onSubmit={handlePasswordLogin}>
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#475569', marginBottom: '5px' }}>
+                    Usuario
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.95rem' }}>👤</span>
+                    <input
+                      type="text"
+                      placeholder="Tu usuario"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      required
+                      style={{
+                        width: '100%', padding: '10px 10px 10px 32px',
+                        borderRadius: '8px', border: '1px solid #e2e8f0',
+                        fontSize: '0.9rem', boxSizing: 'border-box',
+                        outline: 'none', background: '#fafafa'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#475569', marginBottom: '5px' }}>
+                    Contraseña
+                  </label>
+                  <div style={{ position: 'relative' }}>
+                    <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.95rem' }}>🔒</span>
+                    <input
+                      type="password"
+                      placeholder="Tu contraseña"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      style={{
+                        width: '100%', padding: '10px 10px 10px 32px',
+                        borderRadius: '8px', border: '1px solid #e2e8f0',
+                        fontSize: '0.9rem', boxSizing: 'border-box',
+                        outline: 'none', background: '#fafafa'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" style={{
+                  width: '100%', padding: '12px',
+                  background: '#2563eb', color: 'white',
+                  border: 'none', borderRadius: '8px',
+                  fontWeight: 700, fontSize: '0.95rem', cursor: 'pointer'
+                }}>
+                  Iniciar sesión
+                </button>
+              </form>
+            )}
+
+            {/* Login facial */}
+            {mode === 'face' && (
+              <div style={{ textAlign: 'center' }}>
+                <div style={{
+                  background: '#f8fafc', borderRadius: '8px', padding: '10px 12px',
+                  marginBottom: '14px', border: '1px solid #e2e8f0'
+                }}>
+                  <p style={{ fontSize: '0.82rem', color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                    📷 Mira a la cámara con buena iluminación y presiona <strong>Capturar</strong>.
+                  </p>
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <FaceCapture onCapture={handleFaceLogin} buttonText="Iniciar sesión con rostro" />
+                </div>
+              </div>
+            )}
+
+          </div>
+
+          <p style={{ textAlign: 'center', marginTop: '16px', fontSize: '0.8rem', color: '#94a3b8' }}>
+            © 2026 MedicaPeru — Datos protegidos
+          </p>
         </div>
       </div>
     </div>

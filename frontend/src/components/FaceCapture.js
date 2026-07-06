@@ -8,6 +8,8 @@ const FaceCapture = ({ onCapture, buttonText = 'Capturar' }) => {
   const [descriptor, setDescriptor] = useState(null);
   const [ready, setReady] = useState(false);
 
+  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
+
   useEffect(() => {
     const init = async () => {
       try {
@@ -57,21 +59,21 @@ const FaceCapture = ({ onCapture, buttonText = 'Capturar' }) => {
         new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 })
       ).withFaceLandmarks().withFaceDescriptor();
 
-    if (detections) {
-      const desc = Array.from(detections.descriptor);
-      setDescriptor(desc);
-      if (onCapture) onCapture(desc);
-      // Dibujar en canvas para feedback
-      const canvas = canvasRef.current;
-      const displaySize = { width: videoRef.current.videoWidth, height: videoRef.current.videoHeight };
-      faceapi.matchDimensions(canvas, displaySize);
-      const resized = faceapi.resizeResults(detections, displaySize);
-      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-      faceapi.draw.drawDetections(canvas, resized);
-      faceapi.draw.drawFaceLandmarks(canvas, resized);
-    } else {
-      alert('No se detectó ningún rostro. Intenta de nuevo.');
-    }
+      if (detections) {
+        const desc = Array.from(detections.descriptor);
+        setDescriptor(desc);
+        if (onCapture) onCapture(desc);
+
+        const canvas = canvasRef.current;
+        const displaySize = { width: videoRef.current.videoWidth, height: videoRef.current.videoHeight };
+        faceapi.matchDimensions(canvas, displaySize);
+        const resized = faceapi.resizeResults(detections, displaySize);
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        faceapi.draw.drawDetections(canvas, resized);
+        faceapi.draw.drawFaceLandmarks(canvas, resized);
+      } else {
+        alert('No se detectó ningún rostro. Intenta de nuevo.');
+      }
     } catch (err) {
       console.error('Error en detección facial:', err);
       alert('Error al procesar la imagen: ' + err.message);
@@ -81,15 +83,47 @@ const FaceCapture = ({ onCapture, buttonText = 'Capturar' }) => {
   };
 
   return (
-    <div style={{ position: 'relative', display: 'inline-block' }}>
+    <div style={{
+      position: 'relative',
+      display: 'inline-block',
+      width: isMobile ? '100%' : 'auto',
+      maxWidth: '400px'
+    }}>
       {!ready && <p style={{ color: '#f59e0b' }}>⏳ Cargando modelos faciales...</p>}
-      <div style={{ position: 'relative' }}>
-        <video ref={videoRef} autoPlay muted style={{ width: 400, height: 300, borderRadius: '8px' }} />
-        <canvas ref={canvasRef} style={{ position: 'absolute', top: 0, left: 0, width: 400, height: 300 }} />
+
+      <div style={{
+        position: 'relative',
+        width: isMobile ? '100%' : '400px',
+        maxWidth: '400px',
+        aspectRatio: '4 / 3'
+      }}>
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          playsInline
+          style={{
+            width: '100%',
+            height: '100%',
+            borderRadius: '8px'
+          }}
+        />
+        <canvas
+          ref={canvasRef}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%'
+          }}
+        />
       </div>
+
       <button onClick={captureFace} disabled={capturing || !ready} style={{ marginTop: '12px' }}>
         {capturing ? '⏳ Procesando...' : !ready ? '⏳ Cargando...' : buttonText}
       </button>
+
       {descriptor && <p style={{ color: '#22c55e', marginTop: '8px' }}>✅ Rostro capturado</p>}
     </div>
   );

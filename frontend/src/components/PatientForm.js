@@ -8,6 +8,8 @@ const PatientForm = ({ patient, onClose, onSuccess }) => {
   const [telefono, setTelefono] = useState('');
   const [faceDescriptor, setFaceDescriptor] = useState(null);
 
+  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
+
   useEffect(() => {
     if (patient) {
       setUsername(patient.username);
@@ -36,8 +38,14 @@ const PatientForm = ({ patient, onClose, onSuccess }) => {
   };
 
   return (
-    <div style={{ background: '#f8fafc', padding: '20px', borderRadius: '12px', marginBottom: '20px' }}>
+    <div style={{
+      background: '#f8fafc',
+      padding: isMobile ? '14px' : '20px',
+      borderRadius: '12px',
+      marginBottom: '20px'
+    }}>
       <h3>{patient ? 'Editar Paciente' : 'Nuevo Paciente'}</h3>
+
       <form onSubmit={handleSubmit}>
         <input
           type="text"
@@ -46,7 +54,12 @@ const PatientForm = ({ patient, onClose, onSuccess }) => {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           required
+          style={{
+            width: '100%',
+            boxSizing: 'border-box'
+          }}
         />
+
         {!patient && (
           <input
             type="password"
@@ -55,8 +68,13 @@ const PatientForm = ({ patient, onClose, onSuccess }) => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
+            style={{
+              width: '100%',
+              boxSizing: 'border-box'
+            }}
           />
         )}
+
         <input
           type="text"
           placeholder="Teléfono"
@@ -64,13 +82,40 @@ const PatientForm = ({ patient, onClose, onSuccess }) => {
           value={telefono}
           onChange={(e) => setTelefono(e.target.value)}
           required
+          style={{
+            width: '100%',
+            boxSizing: 'border-box'
+          }}
         />
-        <div style={{ margin: '12px 0' }}>
+
+        <div style={{
+          margin: '12px 0',
+          overflowX: 'auto'
+        }}>
           <FaceCapture onCapture={(desc) => setFaceDescriptor(desc)} buttonText="Capturar rostro" />
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button type="submit" className="btn-primary">Guardar</button>
-          <button type="button" className="btn-secondary" onClick={onClose}>Cancelar</button>
+
+        <div style={{
+          display: 'flex',
+          gap: '8px',
+          flexDirection: isMobile ? 'column' : 'row'
+        }}>
+          <button
+            type="submit"
+            className="btn-primary"
+            style={{ width: isMobile ? '100%' : 'auto' }}
+          >
+            Guardar
+          </button>
+
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onClose}
+            style={{ width: isMobile ? '100%' : 'auto' }}
+          >
+            Cancelar
+          </button>
         </div>
       </form>
     </div>
