@@ -5,6 +5,7 @@ import PatientList from './PatientList';
 import PatientForm from './PatientForm';
 import CallNotification from './CallNotification';
 import ClickToCall from './ClickToCall';
+import PatientInfoPanel from './PatientInfoPanel';
 import socket, { joinRoom } from '../services/socket';
 import CallPanel, { IncomingCallAlert } from './CallPanel';
 
@@ -14,6 +15,7 @@ const DashboardDoctor = () => {
   const [showForm, setShowForm] = useState(false);
   const [incomingCall, setIncomingCall] = useState(null);
   const [patientsCount, setPatientsCount] = useState(0);
+  const [selectedPatientInfo, setSelectedPatientInfo] = useState(null);
   const [citas, setCitas] = useState([]);
   const [showCitaForm, setShowCitaForm] = useState(false);
   const [newCita, setNewCita] = useState({ paciente_id: '', doctor_id: user?.id, fecha: '', motivo: '' });
@@ -295,22 +297,26 @@ const DashboardDoctor = () => {
               {citas.slice(0, 4).length === 0 ? (
                 <p style={{ color: '#94a3b8', fontSize: '0.88rem' }}>No hay citas registradas.</p>
               ) : (
-                citas.slice(0, 4).map(c => (
-                  <div key={c.id} style={{
-                    padding: '10px 0', borderBottom: '1px solid #f1f5f9',
-                    display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px'
-                  }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.paciente_nombre || '—'}</div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{new Date(c.fecha).toLocaleString()}</div>
+                citas.slice(0, 4).map(c => {
+                  const patientData = patients.find(p => p.id === c.paciente_id) || { id: c.paciente_id, username: c.paciente_nombre, telefono: c.paciente_telefono };
+                  return (
+                    <div key={c.id} onClick={() => patientData?.id && setSelectedPatientInfo(patientData)} style={{
+                      padding: '10px 0', borderBottom: '1px solid #f1f5f9',
+                      display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px',
+                      cursor: patientData?.id ? 'pointer' : 'default'
+                    }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#1e293b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.paciente_nombre || '—'}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{new Date(c.fecha).toLocaleString()}</div>
+                      </div>
+                      <span style={{
+                        padding: '2px 8px', borderRadius: '20px', fontSize: '0.72rem', fontWeight: 600, flexShrink: 0,
+                        background: c.estado === 'pendiente' ? '#fef3c7' : '#d1fae5',
+                        color: c.estado === 'pendiente' ? '#d97706' : '#059669'
+                      }}>{c.estado}</span>
                     </div>
-                    <span style={{
-                      padding: '2px 8px', borderRadius: '20px', fontSize: '0.72rem', fontWeight: 600, flexShrink: 0,
-                      background: c.estado === 'pendiente' ? '#fef3c7' : '#d1fae5',
-                      color: c.estado === 'pendiente' ? '#d97706' : '#059669'
-                    }}>{c.estado}</span>
-                  </div>
-                ))
+                  );
+                })}
               )}
             </div>
             <div style={{ background: 'white', borderRadius: '14px', padding: '20px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', border: '1px solid #f1f5f9' }}>
@@ -319,9 +325,10 @@ const DashboardDoctor = () => {
                 <p style={{ color: '#94a3b8', fontSize: '0.88rem' }}>No hay pacientes registrados.</p>
               ) : (
                 patients.slice(0, 5).map(p => (
-                  <div key={p.id} style={{
+                  <div key={p.id} onClick={() => setSelectedPatientInfo(p)} style={{
                     padding: '10px 0', borderBottom: '1px solid #f1f5f9',
-                    display: 'flex', alignItems: 'center', gap: '10px'
+                    display: 'flex', alignItems: 'center', gap: '10px',
+                    cursor: 'pointer'
                   }}>
                     <div style={{
                       width: '32px', height: '32px', borderRadius: '50%',
@@ -469,7 +476,7 @@ const DashboardDoctor = () => {
             <PatientList
               onEdit={(p) => { setSelectedPatient(p); setShowForm(true); }}
               onLoad={handlePatientsLoaded}
-              onCall={startCall}
+              onCall={(p) => setSelectedPatientInfo(p)}
             />
           </div>
         )}
@@ -479,7 +486,7 @@ const DashboardDoctor = () => {
           <div style={{ display: 'grid', gap: '16px' }}>
             <div style={{ background: 'white', borderRadius: '14px', padding: '20px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', border: '1px solid #f1f5f9' }}>
               <h3 style={{ marginBottom: '14px', color: '#1e293b', fontSize: '0.95rem' }}>📞 Click to Call</h3>
-              <ClickToCall />
+              <ClickToCall onShowPatient={(p) => setSelectedPatientInfo(p)} />
             </div>
             <div style={{ background: 'white', borderRadius: '14px', padding: '20px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', border: '1px solid #f1f5f9' }}>
               <h3 style={{ marginBottom: '8px', color: '#1e293b', fontSize: '0.95rem' }}>🧪 Simular llamada</h3>
@@ -502,6 +509,14 @@ const DashboardDoctor = () => {
         )}
 
       </div>
+
+      {selectedPatientInfo && (
+        <PatientInfoPanel
+          patient={selectedPatientInfo}
+          onClose={() => setSelectedPatientInfo(null)}
+          onCall={startCall}
+        />
+      )}
 
       {incomingCall && (
         <CallNotification data={incomingCall} onClose={() => setIncomingCall(null)} />
