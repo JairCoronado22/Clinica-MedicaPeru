@@ -43,6 +43,13 @@ class User {
     return result.rows;
   }
 
+  // Obtener todos los doctores
+  static async getAllDoctors() {
+    const query = 'SELECT id, username, telefono, role FROM users WHERE role = $1';
+    const result = await pool.query(query, ['doctor']);
+    return result.rows;
+  }
+
   // Actualizar datos de paciente (solo algunos campos)
   static async updatePatient(id, { username, telefono, faceDescriptor }) {
     const fields = [];

@@ -1,24 +1,145 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import CallNotification from './CallNotification';
-import socket from '../services/socket';
+import socket, { joinRoom } from '../services/socket';
+import CallPanel, { IncomingCallAlert } from './CallPanel';
 
 const DashboardPatient = () => {
   const { user, logout } = useAuth();
   const [citas, setCitas] = useState([]);
+  const [doctors, setDoctors] = useState([]);
   const [incomingCall, setIncomingCall] = useState(null);
   const [activeTab, setActiveTab] = useState('perfil');
+
+  const [callState, setCallState] = useState('idle');
+  const [localStream, setLocalStream] = useState(null);
+  const [incomingOffer, setIncomingOffer] = useState(null);
+  const [callerSocketId, setCallerSocketId] = useState(null);
+  const [callerName, setCallerName] = useState('');
+  const [targetDoctor, setTargetDoctor] = useState(null);
+  const remoteAudioRef = useRef(null);
+  const pcRef = useRef(null);
+  const callerSocketIdRef = useRef(null);
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
 
   useEffect(() => {
+    if (user?.id) joinRoom(user.id);
+  }, [user]);
+
+  useEffect(() => {
     socket.on('llamada-entrante', (data) => setIncomingCall(data));
-    return () => socket.off('llamada-entrante');
+    socket.on('incoming-call', ({ from, offer, callerName: name }) => {
+      setCallerSocketId(from);
+      callerSocketIdRef.current = from;
+      setIncomingOffer(offer);
+      setCallerName(name || 'Doctor');
+    });
+    socket.on('call-accepted', async ({ answer }) => {
+      const pc = pcRef.current;
+      if (pc) {
+        await pc.setRemoteDescription(new RTCSessionDescription(answer));
+        setCallState('connected');
+      }
+    });
+    socket.on('ice-candidate', async ({ candidate }) => {
+      const pc = pcRef.current;
+      if (pc) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); }
+        catch (e) {}
+      }
+    });
+    socket.on('call-ended', () => hangupCall());
+    return () => {
+      socket.off('llamada-entrante');
+      socket.off('incoming-call');
+      socket.off('call-accepted');
+      socket.off('ice-candidate');
+      socket.off('call-ended');
+    };
   }, []);
+
+  const getLocalStream = async () => {
+    if (localStream) return localStream;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setLocalStream(stream);
+      return stream;
+    } catch (err) {
+      alert('Error al acceder al micrófono');
+      return null;
+    }
+  };
+
+  const startCall = async (doctor) => {
+    const stream = await getLocalStream();
+    if (!stream) return;
+    setTargetDoctor(doctor);
+    setCallerName(doctor.username);
+    setCallState('calling');
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    stream.getTracks().forEach(t => pc.addTrack(t, stream));
+    pc.onicecandidate = (e) => {
+      if (e.candidate) socket.emit('ice-candidate', { targetUserId: doctor.id, candidate: e.candidate });
+    };
+    pc.ontrack = (e) => {
+      if (remoteAudioRef.current) remoteAudioRef.current.srcObject = e.streams[0];
+    };
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    socket.emit('call-user', { targetUserId: doctor.id, offer, callerName: user?.username });
+    pcRef.current = pc;
+  };
+
+  const answerIncomingCall = async () => {
+    const stream = await getLocalStream();
+    if (!stream) return;
+    setIncomingOffer(null);
+    setCallState('connected');
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    stream.getTracks().forEach(t => pc.addTrack(t, stream));
+    pc.onicecandidate = (e) => {
+      if (e.candidate) socket.emit('ice-candidate', { targetSocketId: callerSocketId, candidate: e.candidate });
+    };
+    pc.ontrack = (e) => {
+      if (remoteAudioRef.current) remoteAudioRef.current.srcObject = e.streams[0];
+    };
+    await pc.setRemoteDescription(new RTCSessionDescription(incomingOffer));
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    socket.emit('accept-call', { targetSocketId: callerSocketId, answer });
+    pcRef.current = pc;
+  };
+
+  const hangupCall = () => {
+    if (pcRef.current) pcRef.current.close();
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    if (callerSocketIdRef.current) {
+      socket.emit('end-call', { targetSocketId: callerSocketIdRef.current });
+    } else if (targetDoctor) {
+      socket.emit('end-call', { targetUserId: targetDoctor.id });
+    }
+    pcRef.current = null;
+    callerSocketIdRef.current = null;
+    setLocalStream(null);
+    setCallState('idle');
+    setIncomingOffer(null);
+    setCallerSocketId(null);
+    setTargetDoctor(null);
+  };
+
+  const rejectCall = () => {
+    setIncomingOffer(null);
+    setCallerSocketId(null);
+  };
 
   useEffect(() => {
     api.get('/citas').then(r => setCitas(r.data)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    api.get('/doctores').then(r => setDoctors(r.data)).catch(() => {});
   }, []);
 
   const citasPendientes = citas.filter(c => c.estado === 'pendiente').length;
@@ -26,10 +147,29 @@ const DashboardPatient = () => {
   const tabs = [
     { id: 'perfil', label: '👤 Mi Perfil' },
     { id: 'citas', label: '📅 Mis Citas' },
+    { id: 'llamar', label: '📞 Llamar' },
   ];
 
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc' }}>
+      <audio ref={remoteAudioRef} autoPlay />
+
+      {incomingOffer && (
+        <IncomingCallAlert
+          callerName={callerName}
+          onAccept={answerIncomingCall}
+          onReject={rejectCall}
+        />
+      )}
+
+      {(callState === 'calling' || callState === 'connected') && (
+        <CallPanel
+          inCall={callState === 'connected'}
+          isCalling={callState === 'calling'}
+          callerName={callerName}
+          onHangup={hangupCall}
+        />
+      )}
 
       {/* Header */}
       <header style={{
@@ -316,6 +456,70 @@ const DashboardPatient = () => {
                     }}>
                       {c.estado}
                     </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tab: Llamar */}
+        {activeTab === 'llamar' && (
+          <div style={{
+            background: 'white', borderRadius: '14px',
+            padding: isMobile ? '18px' : '24px',
+            boxShadow: '0 1px 6px rgba(0,0,0,0.06)',
+            border: '1px solid #f1f5f9'
+          }}>
+            <h3 style={{ color: '#1e293b', marginBottom: '16px' }}>
+              📞 Llamar a un doctor
+            </h3>
+
+            {doctors.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                <div style={{ fontSize: '3rem', marginBottom: '12px' }}>👨‍⚕️</div>
+                <p style={{ color: '#94a3b8', fontSize: '0.95rem' }}>
+                  No hay doctores disponibles.
+                </p>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gap: '10px' }}>
+                {doctors.map(d => (
+                  <div key={d.id} style={{
+                    padding: '14px 16px',
+                    borderRadius: '10px',
+                    border: '1px solid #f1f5f9',
+                    background: '#fafafa',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '12px'
+                  }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{
+                        fontWeight: 600, color: '#1e293b',
+                        fontSize: '0.95rem', marginBottom: '2px',
+                        wordBreak: 'break-word'
+                      }}>
+                        👨‍⚕️ Dr. {d.username}
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: '#64748b' }}>
+                        📱 {d.telefono || '—'}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => startCall(d)}
+                      disabled={callState !== 'idle'}
+                      style={{
+                        padding: '9px 18px',
+                        background: callState === 'idle' ? '#2563eb' : '#cbd5e1',
+                        color: 'white', border: 'none', borderRadius: '8px',
+                        fontWeight: 600, cursor: callState === 'idle' ? 'pointer' : 'not-allowed',
+                        fontSize: '0.88rem', flexShrink: 0
+                      }}
+                    >
+                      📞 Llamar
+                    </button>
                   </div>
                 ))}
               </div>

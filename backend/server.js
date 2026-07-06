@@ -22,6 +22,7 @@ app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/patients', require('./src/routes/patients'));
 app.use('/api/calls', require('./src/routes/calls'));
 app.use('/api/citas', require('./src/routes/citas'));
+app.use('/api/doctores', require('./src/routes/doctores'));
 
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
