@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import logger from '../utils/logger';
 import CallNotification from './CallNotification';
 import socket, { joinRoom } from '../services/socket';
 import RTC_CONFIG from '../services/webrtcConfig';
@@ -26,18 +27,26 @@ const DashboardPatient = () => {
   const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
 
   useEffect(() => {
-    if (user?.id) joinRoom(user.id);
+    if (user?.id) {
+      logger.info('Patient joinRoom', user.id);
+      joinRoom(user.id);
+    }
   }, [user]);
 
   useEffect(() => {
-    socket.on('llamada-entrante', (data) => setIncomingCall(data));
+    socket.on('llamada-entrante', (data) => {
+      logger.info('llamada-entrante recibida', data);
+      setIncomingCall(data);
+    });
     socket.on('incoming-call', ({ from, offer, callerName: name }) => {
+      logger.info('incoming-call recibida de', name || 'Doctor');
       setCallerSocketId(from);
       callerSocketIdRef.current = from;
       setIncomingOffer(offer);
       setCallerName(name || 'Doctor');
     });
     socket.on('call-accepted', async ({ answer }) => {
+      logger.info('call-accepted recibida');
       const pc = pcRef.current;
       if (pc) {
         await pc.setRemoteDescription(new RTCSessionDescription(answer));
@@ -48,10 +57,13 @@ const DashboardPatient = () => {
       const pc = pcRef.current;
       if (pc) {
         try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); }
-        catch (e) {}
+        catch (e) { logger.warn('Error addIceCandidate', e.message); }
       }
     });
-    socket.on('call-ended', () => hangupCall());
+    socket.on('call-ended', () => {
+      logger.info('call-ended recibida');
+      hangupCall();
+    });
     return () => {
       socket.off('llamada-entrante');
       socket.off('incoming-call');
@@ -74,6 +86,7 @@ const DashboardPatient = () => {
   };
 
   const startCall = async (doctor) => {
+    logger.info('Iniciando llamada a doctor', doctor?.id);
     const stream = await getLocalStream();
     if (!stream) return;
     setTargetDoctor(doctor);
@@ -400,17 +413,21 @@ const DashboardPatient = () => {
               </h3>
               <form onSubmit={async (e) => {
                 e.preventDefault();
+                const fd = new FormData(e.target);
+                const citaData = {
+                  paciente_id: user.id,
+                  doctor_id: fd.get('doctor_id'),
+                  fecha: fd.get('fecha'),
+                  motivo: fd.get('motivo'),
+                };
+                logger.info('Paciente solicitando cita', citaData);
                 try {
-                  const fd = new FormData(e.target);
-                  await api.post('/citas', {
-                    paciente_id: user.id,
-                    doctor_id: fd.get('doctor_id'),
-                    fecha: fd.get('fecha'),
-                    motivo: fd.get('motivo'),
-                  });
+                  const res = await api.post('/citas', citaData);
+                  logger.info('Cita creada', res.data);
                   api.get('/citas').then(r => setCitas(r.data)).catch(() => {});
                   e.target.reset();
                 } catch (err) {
+                  logger.error('Error al crear cita', err.response?.data || err.message);
                   alert('Error: ' + (err.response?.data?.error || err.message));
                 }
               }}>
@@ -523,9 +540,10 @@ const DashboardPatient = () => {
                         {c.estado === 'pendiente' && (
                           <button onClick={async () => {
                             try {
+                              logger.info(`Paciente cancelando cita ${c.id}`);
                               await api.put(`/citas/${c.id}`, { estado: 'cancelada' });
                               api.get('/citas').then(r => setCitas(r.data)).catch(() => {});
-                            } catch (e) {}
+                            } catch (e) { logger.error(`Error cancelar cita ${c.id}`, e); }
                           }} style={{
                             padding: '4px 10px', borderRadius: '6px', border: 'none',
                             background: '#fee2e2', color: '#dc2626', fontWeight: 600, cursor: 'pointer', fontSize: '0.75rem'

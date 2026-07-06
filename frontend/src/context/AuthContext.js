@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import api from '../services/api';
+import logger from '../utils/logger';
 
 const AuthContext = createContext();
 
@@ -17,12 +18,14 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (token, userData) => {
+    logger.info('Login exitoso', { id: userData.id, username: userData.username, role: userData.role });
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
   };
 
   const logout = () => {
+    logger.info('Logout', user?.username);
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);

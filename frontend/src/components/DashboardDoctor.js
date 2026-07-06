@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import logger from '../utils/logger';
 import PatientList from './PatientList';
 import PatientForm from './PatientForm';
 import CallNotification from './CallNotification';
@@ -35,18 +36,26 @@ const DashboardDoctor = () => {
   const callerSocketIdRef = useRef(null);
 
   useEffect(() => {
-    if (user?.id) joinRoom(user.id);
+    if (user?.id) {
+      logger.info('Doctor joinRoom', user.id);
+      joinRoom(user.id);
+    }
   }, [user]);
 
   useEffect(() => {
-    socket.on('llamada-entrante', (data) => setIncomingCall(data));
+    socket.on('llamada-entrante', (data) => {
+      logger.info('llamada-entrante recibida', data);
+      setIncomingCall(data);
+    });
     socket.on('incoming-call', ({ from, offer, callerName: name }) => {
+      logger.info('incoming-call recibida de', name || 'Paciente');
       setCallerSocketId(from);
       callerSocketIdRef.current = from;
       setIncomingOffer(offer);
       setCallerName(name || 'Paciente');
     });
     socket.on('call-accepted', async ({ answer }) => {
+      logger.info('call-accepted recibida');
       const pc = pcRef.current;
       if (pc) {
         await pc.setRemoteDescription(new RTCSessionDescription(answer));
@@ -57,10 +66,13 @@ const DashboardDoctor = () => {
       const pc = pcRef.current;
       if (pc) {
         try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); }
-        catch (e) { }
+        catch (e) { logger.warn('Error addIceCandidate', e.message); }
       }
     });
-    socket.on('call-ended', () => hangupCall());
+    socket.on('call-ended', () => {
+      logger.info('call-ended recibida');
+      hangupCall();
+    });
     return () => {
       socket.off('llamada-entrante');
       socket.off('incoming-call');
@@ -83,6 +95,7 @@ const DashboardDoctor = () => {
   };
 
   const startCall = async (patient) => {
+    logger.info('Iniciando llamada a paciente', patient?.id);
     const stream = await getLocalStream();
     if (!stream) return;
     setTargetPatient(patient);
@@ -173,12 +186,15 @@ const DashboardDoctor = () => {
 
   const handleCreateCita = async (e) => {
     e.preventDefault();
+    logger.info('Doctor creando cita', newCita);
     try {
-      await api.post('/citas', newCita);
+      const res = await api.post('/citas', newCita);
+      logger.info('Cita creada', res.data);
       setShowCitaForm(false);
       setNewCita({ paciente_id: '', doctor_id: user?.id, fecha: '', motivo: '' });
       loadCitas();
     } catch (err) {
+      logger.error('Error al crear cita', err.response?.data || err.message);
       alert('Error al crear cita: ' + (err.response?.data?.error || err.message));
     }
   };
@@ -428,9 +444,10 @@ const DashboardDoctor = () => {
                             {c.estado === 'pendiente' && (
                               <button onClick={async () => {
                                 try {
+                                  logger.info(`Confirmando cita ${c.id}`);
                                   await api.put(`/citas/${c.id}`, { estado: 'confirmada' });
                                   loadCitas();
-                                } catch (e) {}
+                                } catch (e) { logger.error(`Error confirmar cita ${c.id}`, e); }
                               }} style={{
                                 padding: '3px 8px', borderRadius: '6px', border: 'none',
                                 background: '#d1fae5', color: '#059669', fontWeight: 600, cursor: 'pointer', fontSize: '0.7rem'
@@ -439,9 +456,10 @@ const DashboardDoctor = () => {
                             {c.estado !== 'cancelada' && (
                               <button onClick={async () => {
                                 try {
+                                  logger.info(`Cancelando cita ${c.id}`);
                                   await api.put(`/citas/${c.id}`, { estado: 'cancelada' });
                                   loadCitas();
-                                } catch (e) {}
+                                } catch (e) { logger.error(`Error cancelar cita ${c.id}`, e); }
                               }} style={{
                                 padding: '3px 8px', borderRadius: '6px', border: 'none',
                                 background: '#fee2e2', color: '#dc2626', fontWeight: 600, cursor: 'pointer', fontSize: '0.7rem'
@@ -450,9 +468,10 @@ const DashboardDoctor = () => {
                             {c.estado === 'confirmada' && (
                               <button onClick={async () => {
                                 try {
+                                  logger.info(`Completando cita ${c.id}`);
                                   await api.put(`/citas/${c.id}`, { estado: 'completada' });
                                   loadCitas();
-                                } catch (e) {}
+                                } catch (e) { logger.error(`Error completar cita ${c.id}`, e); }
                               }} style={{
                                 padding: '3px 8px', borderRadius: '6px', border: 'none',
                                 background: '#dbeafe', color: '#2563eb', fontWeight: 600, cursor: 'pointer', fontSize: '0.7rem'
