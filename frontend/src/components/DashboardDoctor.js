@@ -316,7 +316,7 @@ const DashboardDoctor = () => {
                       }}>{c.estado}</span>
                     </div>
                   );
-                })}
+                }))}
               )}
             </div>
             <div style={{ background: 'white', borderRadius: '14px', padding: '20px', boxShadow: '0 1px 6px rgba(0,0,0,0.06)', border: '1px solid #f1f5f9' }}>
